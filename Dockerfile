@@ -10,6 +10,12 @@ FROM postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b201
 # Go ancien, il porte le reste des failles. Le conteneur démarre directement sous le compte
 # postgres (uid 70, propriétaire du volume, vérifié le 28/10/2026) : le script d'entrée n'appelle
 # alors plus gosu. Même méthode que les bases d'authentik et d'infisical sur appia.
+# Planchers du 03/12/2026 : BusyBox (CVE-2026-140044), OpenSSL (CVE-2026-107494, -124709) et
+# libxml2 (CVE-2026-11979, CVE-2026-86138 à -86143).
+# Ils font échouer la construction si le correctif manque, et empêchent le cache de resservir
+# l'ancienne mise à jour des paquets.
 RUN apk upgrade --no-cache \
+ && apk add --no-cache --upgrade "libxml2>=2.13.9-r5" \
+      "busybox>=1.37.0-r32" "libcrypto3>=3.5.10-r0" "libssl3>=3.5.10-r0" \
  && rm /usr/local/bin/gosu
 USER postgres
